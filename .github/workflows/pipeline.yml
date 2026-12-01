@@ -10,6 +10,9 @@ jobs:
   # 1. COMPILAZIONE E TEST
   build-and-test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./CinnamonStichesShop # Entra nella sottocartella
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -21,10 +24,10 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build with Maven (Skip Tests for faster CI)
+      - name: Build with Maven
         run: mvn clean package -DskipTests
 
-  # 2. SICUREZZA: SNYK (Analisi delle dipendenze)
+  # 2. SICUREZZA: SNYK
   snyk-security:
     runs-on: ubuntu-latest
     needs: build-and-test
@@ -35,9 +38,11 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
+          # Dichiariamo la cartella del pom.xml per Snyk
+          command: test --file=CinnamonStichesShop/pom.xml
           args: --severity-threshold=high
 
-  # 3. SICUREZZA: SONARCLOUD (Analisi statica del codice)
+  # 3. SICUREZZA: SONARCLOUD
   sonar-security:
     runs-on: ubuntu-latest
     needs: build-and-test
@@ -63,23 +68,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          # Diciamo a Sonar di guardare dentro la sottocartella
+          projectBaseDir: ./CinnamonStichesShop
 
   # 4. DOCKER BUILD & PUSH
   docker-push:
     runs-on: ubuntu-latest
-    needs: [snyk-security, sonar-security] # Parte solo se i controlli di sicurezza passano
+    needs: [snyk-security, sonar-security]
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Build WAR for Docker
-        run: mvn clean package -DskipTests
 
       - name: Login to DockerHub
         uses: docker/login-action@v3
@@ -90,6 +89,8 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
-          context: .
+          # Diciamo a Docker di usare la sottocartella come contesto
+          context: ./CinnamonStichesShop
+          file: ./CinnamonStichesShop/Dockerfile
           push: true
           tags: salvatore01/cinnamon-stitches-shop:latest
