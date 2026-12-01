@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: CinnamonStichesShop
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Questo monta lo script SQL per creare le tabelle in automatico!
+      - ./database/popolamento.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3307:3306"
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Queste variabili d'ambiente sostituiranno la password in chiaro nel codice Java
+      - DB_URL=jdbc:mysql://db:3306/CinnamonStichesShop
+      - DB_USER=root
+      - DB_PASSWORD=root
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:
