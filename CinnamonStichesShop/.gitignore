@@ -2,3 +2,5 @@
 
 # Maven
 target/
+
+.env

@@ -3,11 +3,10 @@ services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} # Usa la variabile
       MYSQL_DATABASE: CinnamonStichesShop
     volumes:
       - mysql_data:/var/lib/mysql
-      # Questo monta lo script SQL per creare le tabelle in automatico!
       - ./database/popolamento.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "3307:3306"
@@ -17,10 +16,8 @@ services:
     ports:
       - "8080:8080"
     environment:
-      # Queste variabili d'ambiente sostituiranno la password in chiaro nel codice Java
-      - DB_URL=jdbc:mysql://db:3306/CinnamonStichesShop
-      - DB_USER=root
-      - DB_PASSWORD=root
+      # Passiamo la password a Tomcat come "System Property"
+      - CATALINA_OPTS=-DDB_PASSWORD=${DB_PASSWORD}
     depends_on:
       - db
 
