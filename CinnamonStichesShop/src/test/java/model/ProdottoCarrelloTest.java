@@ -3,6 +3,8 @@ package model;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import model.Prodotto;
+import model.ProdottoCarrello;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

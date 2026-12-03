@@ -34,7 +34,7 @@ public class EffettuaOrdineServlet extends HttpServlet {
         response.getWriter().append("Served at: ").append(request.getContextPath());
     }
 
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    public void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         HttpSession session = request.getSession();
         Carrello carrello = (Carrello) session.getAttribute("carrello");

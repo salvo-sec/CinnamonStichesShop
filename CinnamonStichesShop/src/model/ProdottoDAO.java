@@ -32,8 +32,10 @@ public class ProdottoDAO {
 			if (ps.executeUpdate() != 1)
 				throw new Exception("Errore INSERT INTO");
 
-			int idProdotto =ps.getGeneratedKeys().getInt(1);
-			prodotto.setCodice(idProdotto);
+			ResultSet rs = ps.getGeneratedKeys();
+			if (rs.next()) {
+				prodotto.setCodice(rs.getInt(1));
+			}
 		} catch (Exception e) {
 			System.out.println("Errore DAO: " + e.getMessage());
 		} finally {
