@@ -6,6 +6,9 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import model.Carrello;
+import model.Prodotto;
+import model.ProdottoCarrello;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -90,7 +93,7 @@ class CarrelloTest {
         Prodotto prodotto = mock(Prodotto.class);
         when(prodottoCarrello.getProdotto()).thenReturn(prodotto);
         when(prodottoCarrello.getQuantita()).thenReturn(1);
-        when(prodottoCarrello.getTot()).thenReturn(5f, 10f);
+        when(prodottoCarrello.getTot()).thenReturn(10f);
         when(prodotto.getCosto()).thenReturn(5f);
 
         carrello.setProdottiCarrello(new ArrayList<>(List.of(prodottoCarrello)));
@@ -108,7 +111,7 @@ class CarrelloTest {
         Prodotto prodotto = mock(Prodotto.class);
         when(prodottoCarrello.getProdotto()).thenReturn(prodotto);
         when(prodottoCarrello.getQuantita()).thenReturn(2);
-        when(prodottoCarrello.getTot()).thenReturn(10f, 5f);
+        when(prodottoCarrello.getTot()).thenReturn(5f);
         when(prodotto.getCosto()).thenReturn(5f);
 
         carrello.setProdottiCarrello(new ArrayList<>(List.of(prodottoCarrello)));

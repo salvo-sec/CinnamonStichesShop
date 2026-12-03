@@ -58,7 +58,7 @@ public class OrdineDAO {
 				ps2.close();
 			}
 
-			carrello.setProdottiCarrello(null);
+			carrello.setProdottiCarrello(new ArrayList<>());
 
 		} catch (Exception e) {
 			System.out.println("ErroreDao:" + e.getMessage());
@@ -79,11 +79,9 @@ public class OrdineDAO {
 		ArrayList<Ordine> ordini = new ArrayList<>();
 		try {
 			connection = ds.getConnection();
-			ps = connection.prepareStatement("SELECT * FROM ordine ORDER BY ?");
-			if (order != null && !order.equals(""))
-				ps.setString(1, order);
-			else
-				ps.setString(1, "codiceOrdine");
+			java.util.List<String> consentiti = java.util.List.of("codice", "data", "stato", "tot", "utente_cod");
+			String col = (order != null && consentiti.contains(order)) ? order : "codice";
+			ps = connection.prepareStatement("SELECT * FROM ordine ORDER BY " + col);
 			ResultSet rs = ps.executeQuery();
 			while (rs.next()) {
 				Ordine ordine = new Ordine();

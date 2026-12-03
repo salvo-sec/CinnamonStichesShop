@@ -31,7 +31,7 @@ public class LoginServlet extends HttpServlet {
         dispatcher.forward(request, response);
     }
 
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    public void doPost(HttpServletRequest request, HttpServletResponse response)
     		throws ServletException, IOException {
         DataSource ds = (DataSource) getServletContext().getAttribute("DataSource");
         UtenteDAO userDao = new UtenteDAO(ds);

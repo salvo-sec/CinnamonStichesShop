@@ -49,7 +49,7 @@ public class VerificaCarrelloServlet extends HttpServlet {
 	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse
 	 *      response)
 	 */
-	protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    public void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 		    Carrello cart = (Carrello) request.getSession().getAttribute("carrello");
 		    ProdottoDAO pDao = new ProdottoDAO((DataSource) getServletContext().getAttribute("DataSource"));

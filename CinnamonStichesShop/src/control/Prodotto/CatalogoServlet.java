@@ -32,7 +32,7 @@ public class CatalogoServlet extends HttpServlet {
 	/**
 	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
 	 */
-	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         DataSource ds = (DataSource) getServletContext().getAttribute("DataSource");
 		ProdottoDAO productDAO = new ProdottoDAO(ds);
         List<Prodotto> prodotti=null;
