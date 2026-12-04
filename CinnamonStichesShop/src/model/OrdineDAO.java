@@ -7,8 +7,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedList;
 
 import javax.sql.DataSource;
 
@@ -17,6 +15,20 @@ public class OrdineDAO {
 
 	public OrdineDAO(DataSource ds) {
 		this.ds = ds;
+	}
+
+	private Ordine mapOrdine(ResultSet rs, boolean includeStato) throws SQLException {
+		Ordine ordine = new Ordine();
+		ordine.setCodiceOrdine(rs.getInt("codice"));
+		ordine.setData(rs.getDate("data").toLocalDate());
+		if (includeStato) {
+			ordine.setStato(rs.getString("stato"));
+		}
+		ordine.setIndirizzoSpedizione(rs.getString("ind_spedizione"));
+		ordine.setQuantitàProdotti(rs.getInt("quantità"));
+		ordine.setTot(rs.getFloat("tot"));
+		ordine.setIdCliente(rs.getInt("utente_cod"));
+		return ordine;
 	}
 
 	public synchronized void doSave(Ordine o, Carrello carrello) throws SQLException {
@@ -38,9 +50,7 @@ public class OrdineDAO {
 			}
 
 			ResultSet rs = ps.getGeneratedKeys();
-			if (rs.next()) {
-
-			} else {
+			if (!rs.next()) {
 				throw new SQLException("Errore nel recupero della chiave generata per ordine.");
 			}
 
@@ -74,46 +84,27 @@ public class OrdineDAO {
 	}
 
 	public synchronized ArrayList<Ordine> doRetrieveAll(String order) throws SQLException {
-		Connection connection = null;
-		PreparedStatement ps = null;
 		ArrayList<Ordine> ordini = new ArrayList<>();
-		try {
-			connection = ds.getConnection();
-			String col = (order == null) ? "codice" : order;
-			String sql = switch (col) {
-				case "data" -> "SELECT * FROM ordine ORDER BY data";
-				case "stato" -> "SELECT * FROM ordine ORDER BY stato";
-				case "tot" -> "SELECT * FROM ordine ORDER BY tot";
-				case "utente_cod" -> "SELECT * FROM ordine ORDER BY utente_cod";
-				default -> "SELECT * FROM ordine ORDER BY codice";
-			};
-			ps = connection.prepareStatement(sql);
-			ResultSet rs = ps.executeQuery();
+		String col = (order == null) ? "codice" : order;
+		String sql = switch (col) {
+			case "data" -> "SELECT * FROM ordine ORDER BY data";
+			case "stato" -> "SELECT * FROM ordine ORDER BY stato";
+			case "tot" -> "SELECT * FROM ordine ORDER BY tot";
+			case "utente_cod" -> "SELECT * FROM ordine ORDER BY utente_cod";
+			default -> "SELECT * FROM ordine ORDER BY codice";
+		};
+		try (Connection connection = ds.getConnection();
+			 PreparedStatement ps = connection.prepareStatement(sql);
+			 ResultSet rs = ps.executeQuery()) {
 			while (rs.next()) {
-				Ordine ordine = new Ordine();
-				ordine.setCodiceOrdine(rs.getInt("codice"));
-				Date d = rs.getDate("data");
-				ordine.setData(d.toLocalDate());
-				ordine.setStato(rs.getString("stato"));
-				ordine.setIndirizzoSpedizione(rs.getString("ind_spedizione"));
-				ordine.setQuantitàProdotti(rs.getInt("quantità"));
-				ordine.setTot(rs.getFloat("tot"));
-				ordine.setIdCliente(rs.getInt("utente_cod"));
-				ordini.add(ordine);
+				ordini.add(mapOrdine(rs, true));
 			}
 		} catch (Exception e) {
 			System.out.println("Errore DAO: " + e.getMessage());
-		} finally {
-			try {
-				if (ps != null)
-					ps.close();
-			} finally {
-				if (connection != null)
-					connection.close();
-			}
 		}
 		return ordini;
 	}
+
 	public synchronized Ordine doRetriveByCodiceOrdine(int codice) throws SQLException {
 		Connection connection = null;
 		PreparedStatement ps = null;
@@ -126,13 +117,7 @@ public class OrdineDAO {
 			ResultSet rs = ps.executeQuery();
 
 			if (rs.next()) {
-				ordine = new Ordine();
-				ordine.setCodiceOrdine(rs.getInt("codice"));
-				ordine.setData(rs.getDate("data").toLocalDate());
-				ordine.setQuantitàProdotti(rs.getInt("quantità"));
-				ordine.setIndirizzoSpedizione(rs.getString("ind_spedizione"));
-				ordine.setTot(rs.getFloat("tot"));
-				ordine.setIdCliente(rs.getInt("utente_cod"));
+				ordine = mapOrdine(rs, false);
 
 				ps1 = connection.prepareStatement("SELECT idProdotto, quantità FROM Contiene WHERE codiceOrdine = ?");
 				ps1.setInt(1, codice);
@@ -174,13 +159,7 @@ public class OrdineDAO {
 			ps.setInt(1, idUtente);
 			ResultSet rs = ps.executeQuery();
 			while (rs.next()) {
-				Ordine ordine = new Ordine();
-				ordine.setCodiceOrdine(rs.getInt("codice"));
-				ordine.setData(rs.getDate("data").toLocalDate());
-				ordine.setQuantitàProdotti(rs.getInt("quantità"));
-				ordine.setIndirizzoSpedizione(rs.getString("ind_spedizione"));
-				ordine.setTot(rs.getFloat("tot"));
-				ordine.setIdCliente(rs.getInt("utente_cod"));
+				Ordine ordine = mapOrdine(rs, false);
 
 				OrdineDAO o = new OrdineDAO(ds);
 				ordine.setProdotti(o.doRetrieveProdottiByCodiceOrdine(ordine.getCodiceOrdine()).getProdotti());
@@ -215,13 +194,7 @@ public class OrdineDAO {
 			rs = ps.executeQuery();
 
 			if (rs.next()) {
-				ordine = new Ordine();
-				ordine.setCodiceOrdine(rs.getInt("codice"));
-				ordine.setData(rs.getDate("data").toLocalDate());
-				ordine.setQuantitàProdotti(rs.getInt("quantità"));
-				ordine.setIndirizzoSpedizione(rs.getString("ind_spedizione"));
-				ordine.setTot(rs.getFloat("tot"));
-				ordine.setIdCliente(rs.getInt("utente_cod"));
+				ordine = mapOrdine(rs, false);
 
 				ps1 = connection.prepareStatement("SELECT idProdotto, quantità FROM Contiene WHERE codiceOrdine = ?");
 				ps1.setInt(1, codiceOrdine);
@@ -268,15 +241,7 @@ public class OrdineDAO {
 			ps.setDate(2, Date.valueOf(date2));
 			ResultSet rs = ps.executeQuery();
 			while (rs.next()) {
-				Ordine ordine = new Ordine();
-				ordine.setCodiceOrdine(rs.getInt("codice"));
-				ordine.setData(rs.getDate("data").toLocalDate());
-				ordine.setStato(rs.getString("stato"));
-				ordine.setIndirizzoSpedizione(rs.getString("ind_spedizione"));
-				ordine.setQuantitàProdotti(rs.getInt("quantità"));
-				ordine.setTot(rs.getFloat("tot"));
-				ordine.setIdCliente(rs.getInt("utente_cod"));
-				ordini.add(ordine);
+				ordini.add(mapOrdine(rs, true));
 			}
 		} catch (Exception e) {
 			System.out.println("Errore DAO: " + e.getMessage());
