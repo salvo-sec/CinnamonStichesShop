@@ -14,6 +14,21 @@ public class UtenteDAO {
 		this.ds = ds;
 	}
 
+	private Utente mapUtente(ResultSet rs) throws SQLException {
+		Utente utente = new Utente();
+		utente.setId(rs.getInt("cod_ut"));
+		utente.setNome(rs.getString("nome"));
+		utente.setCognome(rs.getString("cognome"));
+		utente.setUsername(rs.getString("username"));
+		utente.setEmail(rs.getString("email"));
+		utente.setPassword(rs.getString("pass"));
+		utente.setVia(rs.getString("via"));
+		utente.setCap(rs.getString("cap"));
+		utente.setCittà(rs.getString("citta"));
+		utente.setIsAdmin(rs.getBoolean("isAdmin"));
+		return utente;
+	}
+
 	public synchronized void doSave(Utente utente) throws SQLException {
 		Connection connection = null;
 		PreparedStatement ps = null;
@@ -109,45 +124,23 @@ public class UtenteDAO {
 	}
 
 	public synchronized ArrayList<Utente> doRetrieveAll(String order) throws SQLException {
-		Connection connection = null;
-		PreparedStatement ps = null;
 		ArrayList<Utente> utenti = new ArrayList<>();
-		try {
-			connection = ds.getConnection();
-			String col = (order == null) ? "cod_ut" : order;
-			String sql = switch (col) {
-				case "nome" -> "SELECT * FROM utente ORDER BY nome";
-				case "cognome" -> "SELECT * FROM utente ORDER BY cognome";
-				case "username" -> "SELECT * FROM utente ORDER BY username";
-				case "email" -> "SELECT * FROM utente ORDER BY email";
-				default -> "SELECT * FROM utente ORDER BY cod_ut";
-			};
-			ps = connection.prepareStatement(sql);
-			ResultSet rs = ps.executeQuery();
+		String col = (order == null) ? "cod_ut" : order;
+		String sql = switch (col) {
+			case "nome" -> "SELECT * FROM utente ORDER BY nome";
+			case "cognome" -> "SELECT * FROM utente ORDER BY cognome";
+			case "username" -> "SELECT * FROM utente ORDER BY username";
+			case "email" -> "SELECT * FROM utente ORDER BY email";
+			default -> "SELECT * FROM utente ORDER BY cod_ut";
+		};
+		try (Connection connection = ds.getConnection();
+			 PreparedStatement ps = connection.prepareStatement(sql);
+			 ResultSet rs = ps.executeQuery()) {
 			while (rs.next()) {
-				Utente utente = new Utente();
-				utente.setId(rs.getInt("cod_ut"));
-				utente.setNome(rs.getString("nome"));
-				utente.setCognome(rs.getString("cognome"));
-				utente.setUsername(rs.getString("username"));
-				utente.setEmail(rs.getString("email"));
-				utente.setPassword(rs.getString("pass"));
-				utente.setVia(rs.getString("via"));
-				utente.setCap(rs.getString("cap"));
-				utente.setCittà(rs.getString("citta"));
-				utente.setIsAdmin(rs.getBoolean("isAdmin"));
-				utenti.add(utente);
+				utenti.add(mapUtente(rs));
 			}
 		} catch (Exception e) {
 			System.out.println("Errore: " + e.getMessage());
-		} finally {
-			try {
-				if (ps != null)
-					ps.close();
-			} finally {
-				if (connection != null)
-					connection.close();
-			}
 		}
 		return utenti;
 	}
@@ -162,17 +155,7 @@ public class UtenteDAO {
 			ps.setInt(1, idUtente);
 			ResultSet rs = ps.executeQuery();
 			if (rs.next()) {
-				utente = new Utente();
-				utente.setId(rs.getInt("cod_ut"));
-				utente.setNome(rs.getString("nome"));
-				utente.setCognome(rs.getString("cognome"));
-				utente.setUsername(rs.getString("username"));
-				utente.setEmail(rs.getString("email"));
-				utente.setPassword(rs.getString("pass"));
-				utente.setVia(rs.getString("via"));
-				utente.setCap(rs.getString("cap"));
-				utente.setCittà(rs.getString("citta"));
-				utente.setIsAdmin(rs.getBoolean("isAdmin"));
+				utente = mapUtente(rs);
 			}
 		} catch (Exception e) {
 			System.out.println("Errore: " + e.getMessage());
@@ -194,23 +177,12 @@ public class UtenteDAO {
 		Utente utente = null;
 		try {
 			con = ds.getConnection();
-			ps = con.prepareStatement("SELECT * FROM " + "utente WHERE username=? AND pass=?");
+			ps = con.prepareStatement("SELECT * FROM utente WHERE username=? AND pass=?");
 			ps.setString(1, username);
 			ps.setString(2, password);
 			ResultSet rs = ps.executeQuery();
 			while (rs.next()) {
-				utente = new Utente();
-				utente.setId(rs.getInt("cod_ut"));
-				utente.setNome(rs.getString("nome"));
-				utente.setCognome(rs.getString("cognome"));
-				utente.setUsername(rs.getString("username"));
-				utente.setEmail(rs.getString("email"));
-				utente.setPassword(rs.getString("pass"));
-				utente.setVia(rs.getString("via"));
-				utente.setCap(rs.getString("cap"));
-				utente.setCittà(rs.getString("citta"));
-				utente.setIsAdmin(rs.getBoolean("isAdmin"));
-
+				utente = mapUtente(rs);
 			}
 		} catch (Exception e) {
 			System.out.println("Errore: " + e.getMessage());
@@ -224,7 +196,6 @@ public class UtenteDAO {
 			}
 		}
 		return utente;
-
 	}
 
 	public synchronized Utente checkingUser(String username) throws SQLException {
@@ -233,7 +204,7 @@ public class UtenteDAO {
 		Utente utente = null;
 		try {
 			con = ds.getConnection();
-			ps = con.prepareStatement("SELECT * FROM " + "utente WHERE username=?");
+			ps = con.prepareStatement("SELECT * FROM utente WHERE username=?");
 			ps.setString(1, username);
 			ResultSet rs = ps.executeQuery();
 			while (rs.next()) {
@@ -252,13 +223,14 @@ public class UtenteDAO {
 		}
 		return utente;
 	}
+
 	public synchronized Utente checkingEmail(String email) throws SQLException {
 		Connection con = null;
 		PreparedStatement ps = null;
 		Utente utente = null;
 		try {
 			con = ds.getConnection();
-			ps = con.prepareStatement("SELECT * FROM " + "utente WHERE email=?");
+			ps = con.prepareStatement("SELECT * FROM utente WHERE email=?");
 			ps.setString(1, email);
 			ResultSet rs = ps.executeQuery();
 			while (rs.next()) {
@@ -276,6 +248,5 @@ public class UtenteDAO {
 			}
 		}
 		return utente;
-
 	}
 }
