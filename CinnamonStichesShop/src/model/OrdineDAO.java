@@ -79,9 +79,15 @@ public class OrdineDAO {
 		ArrayList<Ordine> ordini = new ArrayList<>();
 		try {
 			connection = ds.getConnection();
-			java.util.List<String> consentiti = java.util.List.of("codice", "data", "stato", "tot", "utente_cod");
-			String col = (order != null && consentiti.contains(order)) ? order : "codice";
-			ps = connection.prepareStatement("SELECT * FROM ordine ORDER BY " + col);
+			String col = (order == null) ? "codice" : order;
+			String sql = switch (col) {
+				case "data" -> "SELECT * FROM ordine ORDER BY data";
+				case "stato" -> "SELECT * FROM ordine ORDER BY stato";
+				case "tot" -> "SELECT * FROM ordine ORDER BY tot";
+				case "utente_cod" -> "SELECT * FROM ordine ORDER BY utente_cod";
+				default -> "SELECT * FROM ordine ORDER BY codice";
+			};
+			ps = connection.prepareStatement(sql);
 			ResultSet rs = ps.executeQuery();
 			while (rs.next()) {
 				Ordine ordine = new Ordine();
@@ -108,7 +114,6 @@ public class OrdineDAO {
 		}
 		return ordini;
 	}
-
 	public synchronized Ordine doRetriveByCodiceOrdine(int codice) throws SQLException {
 		Connection connection = null;
 		PreparedStatement ps = null;

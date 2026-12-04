@@ -114,9 +114,15 @@ public class UtenteDAO {
 		ArrayList<Utente> utenti = new ArrayList<>();
 		try {
 			connection = ds.getConnection();
-			java.util.List<String> consentiti = java.util.List.of("cod_ut", "nome", "cognome", "username", "email");
-			String col = (order != null && consentiti.contains(order)) ? order : "cod_ut";
-			ps = connection.prepareStatement("SELECT * FROM utente ORDER BY " + col);
+			String col = (order == null) ? "cod_ut" : order;
+			String sql = switch (col) {
+				case "nome" -> "SELECT * FROM utente ORDER BY nome";
+				case "cognome" -> "SELECT * FROM utente ORDER BY cognome";
+				case "username" -> "SELECT * FROM utente ORDER BY username";
+				case "email" -> "SELECT * FROM utente ORDER BY email";
+				default -> "SELECT * FROM utente ORDER BY cod_ut";
+			};
+			ps = connection.prepareStatement(sql);
 			ResultSet rs = ps.executeQuery();
 			while (rs.next()) {
 				Utente utente = new Utente();

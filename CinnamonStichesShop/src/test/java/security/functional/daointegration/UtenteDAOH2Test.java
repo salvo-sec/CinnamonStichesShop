@@ -67,4 +67,20 @@ public class UtenteDAOH2Test extends BaseServletH2Test {
         assertThat(dao.checkingUser("mario")).isNotNull();
         assertThat(dao.checkingUser("luigi")).isNull();
     }
+    @Test
+    @DisplayName("doRetrieveAll ordina correttamente ed evita SQL Injection su colonne non valide")
+    void testDoRetrieveAllOrdering() throws Exception {
+        UtenteDAO dao = new UtenteDAO(mockDataSource);
+        executeSql("INSERT INTO utente (cod_ut, nome, cognome, email, pass, via, cap, citta, username) " +
+                "VALUES (1, 'Zoe', 'Bianchi', 'zoe@test.com', 'hash', 'Via 1', '00100', 'Roma', 'zoe')");
+        executeSql("INSERT INTO utente (cod_ut, nome, cognome, email, pass, via, cap, citta, username) " +
+                "VALUES (2, 'Anna', 'Rossi', 'anna@test.com', 'hash', 'Via 2', '00100', 'Roma', 'anna')");
+
+        assertThat(dao.doRetrieveAll(null)).hasSize(2);
+        assertThat(dao.doRetrieveAll("nome")).extracting(Utente::getNome).containsExactly("Anna", "Zoe");
+        assertThat(dao.doRetrieveAll("cognome")).extracting(Utente::getCognome).containsExactly("Bianchi", "Rossi");
+        assertThat(dao.doRetrieveAll("username")).extracting(Utente::getUsername).containsExactly("anna", "zoe");
+        assertThat(dao.doRetrieveAll("email")).extracting(Utente::getEmail).containsExactly("anna@test.com", "zoe@test.com");
+        assertThat(dao.doRetrieveAll("cod_ut; DROP TABLE utente--")).extracting(Utente::getId).containsExactly(1, 2);
+    }
 }
