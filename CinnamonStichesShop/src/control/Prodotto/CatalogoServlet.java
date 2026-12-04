@@ -39,7 +39,6 @@ public class CatalogoServlet extends HttpServlet {
 		try {
 			prodotti = productDAO.doRetrieveAll();
 		} catch (SQLException e) {
-			e.printStackTrace();
 		}
 
         request.setAttribute("prodotti", prodotti);

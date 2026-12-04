@@ -31,14 +31,41 @@ public class OrdineDAO {
 		return ordine;
 	}
 
+	private Ordine fetchOrdineConProdotti(int codiceOrdine) {
+		Ordine ordine = null;
+		try (Connection connection = ds.getConnection();
+			 PreparedStatement ps = connection.prepareStatement("SELECT * FROM ordine WHERE codice = ?")) {
+			ps.setInt(1, codiceOrdine);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					ordine = mapOrdine(rs, false);
+					try (PreparedStatement ps1 = connection
+							.prepareStatement("SELECT idProdotto, quantità FROM Contiene WHERE codiceOrdine = ?")) {
+						ps1.setInt(1, codiceOrdine);
+						try (ResultSet rs1 = ps1.executeQuery()) {
+							ProdottoDAO pDao = new ProdottoDAO(ds);
+							while (rs1.next()) {
+								Prodotto p = pDao.doRetrieveById(rs1.getInt("idProdotto"));
+								ProdottoCarrello pc = new ProdottoCarrello(p, rs1.getInt("quantità"));
+								ordine.aggiungiProdotto(pc);
+							}
+						}
+					}
+				} else {
+					System.out.println("Ordine non trovato per il codice: " + codiceOrdine);
+				}
+			}
+		} catch (Exception e) {
+			System.out.println("Errore: " + e.getMessage());
+		}
+		return ordine;
+	}
+
 	public synchronized void doSave(Ordine o, Carrello carrello) throws SQLException {
-		Connection connection = null;
-		PreparedStatement ps = null;
-		try {
-			connection = ds.getConnection();
-			ps = connection.prepareStatement(
-					"INSERT INTO ordine (data, stato, quantità, tot, utente_cod, ind_spedizione) VALUES (curdate(), ?, ?, ?, ?, ?)",
-					PreparedStatement.RETURN_GENERATED_KEYS);
+		String insertOrdine = "INSERT INTO ordine (data, stato, quantità, tot, utente_cod, ind_spedizione) VALUES (curdate(), ?, ?, ?, ?, ?)";
+		String insertContiene = "INSERT INTO Contiene (codiceOrdine, idProdotto, quantità) VALUES (?, ?, ?)";
+		try (Connection connection = ds.getConnection();
+			 PreparedStatement ps = connection.prepareStatement(insertOrdine, PreparedStatement.RETURN_GENERATED_KEYS)) {
 			ps.setString(1, o.getStato());
 			ps.setInt(2, carrello.getNumeroProdotti());
 			ps.setFloat(3, carrello.getTotale());
@@ -46,40 +73,33 @@ public class OrdineDAO {
 			ps.setString(5, o.getIndirizzoSpedizione());
 
 			if (ps.executeUpdate() != 1) {
-				throw new Exception("Errore INSERT INTO ordine");
+				throw new SQLException("Errore INSERT INTO ordine");
 			}
 
-			ResultSet rs = ps.getGeneratedKeys();
-			if (!rs.next()) {
-				throw new SQLException("Errore nel recupero della chiave generata per ordine.");
+			int codiceOrdine;
+			try (ResultSet rs = ps.getGeneratedKeys()) {
+				if (rs.next()) {
+					codiceOrdine = rs.getInt(1);
+				} else {
+					throw new SQLException("Errore nel recupero della chiave generata per ordine.");
+				}
 			}
 
 			for (ProdottoCarrello p : carrello.getProdottiCarrello()) {
-				PreparedStatement ps2 = connection
-						.prepareStatement("INSERT INTO Contiene (codiceOrdine, idProdotto, quantità) VALUES (?, ?, ?)");
-				ps2.setInt(1, rs.getInt(1));
-				ps2.setInt(2, p.getProdotto().getCodice());
-				ps2.setInt(3, p.getQuantita());
+				try (PreparedStatement ps2 = connection.prepareStatement(insertContiene)) {
+					ps2.setInt(1, codiceOrdine);
+					ps2.setInt(2, p.getProdotto().getCodice());
+					ps2.setInt(3, p.getQuantita());
 
-				if (ps2.executeUpdate() != 1) {
-					throw new Exception("Errore INSERT INTO Contiene.");
+					if (ps2.executeUpdate() != 1) {
+						throw new SQLException("Errore INSERT INTO Contiene.");
+					}
 				}
-
-				ps2.close();
 			}
 
 			carrello.setProdottiCarrello(new ArrayList<>());
-
 		} catch (Exception e) {
 			System.out.println("ErroreDao:" + e.getMessage());
-		} finally {
-			try {
-				if (ps != null)
-					ps.close();
-			} finally {
-				if (connection != null)
-					connection.close();
-			}
 		}
 	}
 
@@ -106,153 +126,47 @@ public class OrdineDAO {
 	}
 
 	public synchronized Ordine doRetriveByCodiceOrdine(int codice) throws SQLException {
-		Connection connection = null;
-		PreparedStatement ps = null;
-		PreparedStatement ps1 = null;
-		Ordine ordine = null;
-		try {
-			connection = ds.getConnection();
-			ps = connection.prepareStatement("SELECT * FROM ordine WHERE codice = ?");
-			ps.setInt(1, codice);
-			ResultSet rs = ps.executeQuery();
-
-			if (rs.next()) {
-				ordine = mapOrdine(rs, false);
-
-				ps1 = connection.prepareStatement("SELECT idProdotto, quantità FROM Contiene WHERE codiceOrdine = ?");
-				ps1.setInt(1, codice);
-				ResultSet rs1 = ps1.executeQuery();
-
-				while (rs1.next()) {
-					ProdottoDAO pDao = new ProdottoDAO(ds);
-					Prodotto p = pDao.doRetrieveById(rs1.getInt("idProdotto"));
-					ProdottoCarrello pc = new ProdottoCarrello(p, rs1.getInt("quantità"));
-					ordine.aggiungiProdotto(pc);
-				}
-			} else {
-				System.out.println("Ordine non trovato per il codice: " + codice);
-			}
-		} catch (Exception e) {
-			System.out.println("Errore: " + e.getMessage());
-			e.printStackTrace();
-		} finally {
-			try {
-				if (ps != null)
-					ps.close();
-				if (ps1 != null)
-					ps1.close();
-			} finally {
-				if (connection != null)
-					connection.close();
-			}
-		}
-		return ordine;
+		return fetchOrdineConProdotti(codice);
 	}
 
 	public synchronized ArrayList<Ordine> doRetrieveByIdCliente(int idUtente) throws SQLException {
-		Connection connection = null;
-		PreparedStatement ps = null;
 		ArrayList<Ordine> ordini = new ArrayList<>();
-		try {
-			connection = ds.getConnection();
-			ps = connection.prepareStatement("SELECT * FROM ordine WHERE utente_cod = ?");
+		try (Connection connection = ds.getConnection();
+			 PreparedStatement ps = connection.prepareStatement("SELECT * FROM ordine WHERE utente_cod = ?")) {
 			ps.setInt(1, idUtente);
-			ResultSet rs = ps.executeQuery();
-			while (rs.next()) {
-				Ordine ordine = mapOrdine(rs, false);
-
-				OrdineDAO o = new OrdineDAO(ds);
-				ordine.setProdotti(o.doRetrieveProdottiByCodiceOrdine(ordine.getCodiceOrdine()).getProdotti());
-
-				ordini.add(ordine);
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					Ordine ordine = mapOrdine(rs, false);
+					Ordine dett = doRetrieveProdottiByCodiceOrdine(ordine.getCodiceOrdine());
+					if (dett != null) {
+						ordine.setProdotti(dett.getProdotti());
+					}
+					ordini.add(ordine);
+				}
 			}
 		} catch (Exception e) {
 			System.out.println("Errore: " + e.getMessage());
-		} finally {
-			try {
-				if (ps != null)
-					ps.close();
-			} finally {
-				if (connection != null)
-					connection.close();
-			}
 		}
 		return ordini;
 	}
 
 	public Ordine doRetrieveProdottiByCodiceOrdine(int codiceOrdine) throws SQLException {
-		Connection connection = null;
-		PreparedStatement ps = null;
-		PreparedStatement ps1 = null;
-		Ordine ordine = null;
-		ResultSet rs = null;
-		ResultSet rs1 = null;
-		try {
-			connection = ds.getConnection();
-			ps = connection.prepareStatement("SELECT * FROM ordine WHERE codice = ?");
-			ps.setInt(1, codiceOrdine);
-			rs = ps.executeQuery();
-
-			if (rs.next()) {
-				ordine = mapOrdine(rs, false);
-
-				ps1 = connection.prepareStatement("SELECT idProdotto, quantità FROM Contiene WHERE codiceOrdine = ?");
-				ps1.setInt(1, codiceOrdine);
-				rs1 = ps1.executeQuery();
-
-				ProdottoDAO pDao = new ProdottoDAO(ds);
-				while (rs1.next()) {
-					Prodotto p = pDao.doRetrieveById(rs1.getInt("idProdotto"));
-					ProdottoCarrello pc = new ProdottoCarrello(p, rs1.getInt("quantità"));
-					ordine.aggiungiProdotto(pc);
-				}
-			} else {
-				System.out.println("Ordine non trovato per il codice: " + codiceOrdine);
-			}
-		} catch (Exception e) {
-			System.out.println("Errore: " + e.getMessage());
-			e.printStackTrace();
-		} finally {
-			try {
-				if (rs != null)
-					rs.close();
-				if (rs1 != null)
-					rs1.close();
-				if (ps != null)
-					ps.close();
-				if (ps1 != null)
-					ps1.close();
-			} finally {
-				if (connection != null)
-					connection.close();
-			}
-		}
-		return ordine;
+		return fetchOrdineConProdotti(codiceOrdine);
 	}
 
 	public synchronized ArrayList<Ordine> doRetrieveByDateRange(LocalDate date1, LocalDate date2) throws SQLException {
-		Connection connection = null;
-		PreparedStatement ps = null;
 		ArrayList<Ordine> ordini = new ArrayList<>();
-		try {
-			connection = ds.getConnection();
-			ps = connection.prepareStatement("SELECT * FROM ordine WHERE data BETWEEN ? AND ?");
+		try (Connection connection = ds.getConnection();
+			 PreparedStatement ps = connection.prepareStatement("SELECT * FROM ordine WHERE data BETWEEN ? AND ?")) {
 			ps.setDate(1, Date.valueOf(date1));
 			ps.setDate(2, Date.valueOf(date2));
-			ResultSet rs = ps.executeQuery();
-			while (rs.next()) {
-				ordini.add(mapOrdine(rs, true));
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					ordini.add(mapOrdine(rs, true));
+				}
 			}
 		} catch (Exception e) {
 			System.out.println("Errore DAO: " + e.getMessage());
-		} finally {
-			try {
-				if (ps != null)
-					ps.close();
-			} finally {
-				if (connection != null)
-					connection.close();
-			}
 		}
 		return ordini;
 	}

@@ -55,7 +55,6 @@ public class ModificaProdottoServlet extends HttpServlet {
 				request.setAttribute("prodotto", prodotto);
 				reAddress="/view/modificaProdotto.jsp";
 			} catch (NumberFormatException | SQLException e) {
-				e.printStackTrace();
 				reAddress="/view/error.jsp";
 				request.setAttribute("errorMessage", "Errore nella modifica del prodotto.");
 			}
@@ -66,7 +65,6 @@ public class ModificaProdottoServlet extends HttpServlet {
 				request.setAttribute("prodotti", prodotti);
 				reAddress="/view/amministraProdotti.jsp";
 			} catch (NumberFormatException | SQLException e) {
-				e.printStackTrace();
 				reAddress="/view/error.jsp";
 				request.setAttribute("errorMessage", "Errore nella cancellazione del prodotto.");
 				
@@ -78,7 +76,6 @@ public class ModificaProdottoServlet extends HttpServlet {
 				request.setAttribute("prodotti", prodotti);
 				reAddress="/view/amministraProdotti.jsp";
 			} catch (NumberFormatException | SQLException e) {
-				e.printStackTrace();
 				reAddress="/view/error.jsp";
 				request.setAttribute("errorMessage", "Errore nella cancellazione del prodotto.");
 				

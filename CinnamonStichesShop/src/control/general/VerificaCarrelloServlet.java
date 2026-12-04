@@ -74,7 +74,6 @@ public class VerificaCarrelloServlet extends HttpServlet {
 		        out.print(json.toString());
 		        out.flush();
 		    } catch (SQLException e) {
-		        e.printStackTrace();
 		        request.setAttribute("errorMessage", "Errore aggiornamento pagina.");
 		        request.getRequestDispatcher("/view/error.jsp").forward(request, response);
 		        return;

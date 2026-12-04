@@ -56,7 +56,6 @@ public class DettagliOrdineServlet extends HttpServlet {
 			RequestDispatcher dispatcher = request.getRequestDispatcher("/view/dettagliOrdine.jsp");
 			dispatcher.forward(request, response);
 		} catch (NumberFormatException | SQLException e) {
-			e.printStackTrace();
 			String errorMessage = " Errore recupero informazioni";
 			request.setAttribute("errorMessage", errorMessage);
 			RequestDispatcher dispatcher = request.getRequestDispatcher("/view/error.jsp");
