@@ -7,8 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="initial-scale=1,width=device-width">
 <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/styles/page.css">
- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous" referrerpolicy="no-referrer">
 <title>CinnamonStichesShop</title>
 </head>
 <%@include file="header.jsp"%>
@@ -70,8 +69,8 @@
 </div>
 
 <%@include file="footer.jsp"%>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-<script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" integrity="sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+ <script>
   AOS.init();
 </script>
 </body>
