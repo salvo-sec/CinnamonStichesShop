@@ -58,12 +58,12 @@ public class OrdineDAOH2Test extends BaseServletH2Test {
     @DisplayName("doRetrieveAll ordina correttamente ed evita SQL Injection su colonne non valide")
     void testDoRetrieveAllOrdering() throws Exception {
         OrdineDAO dao = new OrdineDAO(mockDataSource);
-        executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (1, 1, '2026-01-01', 'B', 50.0)");
-        executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (2, 2, '2026-01-02', 'A', 20.0)");
+        executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (1, 1, '2026-01-01', 'SPEDITO', 50.0)");
+        executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (2, 2, '2026-01-02', 'In Lavorazione', 20.0)");
 
         assertThat(dao.doRetrieveAll(null)).hasSize(2);
         assertThat(dao.doRetrieveAll("data")).hasSize(2);
-        assertThat(dao.doRetrieveAll("stato")).extracting(Ordine::getStato).containsExactly("A", "B");
+        assertThat(dao.doRetrieveAll("stato")).extracting(Ordine::getStato).containsExactly("In Lavorazione", "SPEDITO");
         assertThat(dao.doRetrieveAll("tot")).extracting(Ordine::getTot).containsExactly(20.0f, 50.0f);
         assertThat(dao.doRetrieveAll("utente_cod")).hasSize(2);
         assertThat(dao.doRetrieveAll("codice; DROP TABLE ordine--")).extracting(Ordine::getCodiceOrdine).containsExactly(1, 2);
