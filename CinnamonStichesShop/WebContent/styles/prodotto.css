@@ -114,7 +114,7 @@ button {
 		font-size: x-small;
 	}
 	
-	#bottoniTabella button {
+	.bottoniTabella button {
 		font-size: 12px;
 	}
 	#bottoniSub button {
@@ -127,7 +127,7 @@ button {
 	}
 }
 @media ( max-width : 450px) {
-	#bottoniTabella button {
+	.bottoniTabella button {
 		font-size: 8px;
 	}
 }

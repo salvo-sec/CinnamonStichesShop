@@ -4,7 +4,7 @@
 <%@ page import="java.util.List"%>
 <%@ page import="model.*"%>
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
 <title>Ordini Complessivi</title>
 <meta charset="UTF-8">

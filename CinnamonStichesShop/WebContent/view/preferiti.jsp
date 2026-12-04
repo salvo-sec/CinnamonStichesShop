@@ -3,7 +3,7 @@
 <%@ page import="java.util.List"%>
 <%@ page import="model.*"%>
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
 <title>Preferiti</title>
 <meta charset="UTF-8">
@@ -49,7 +49,7 @@
 				<td><%=product.getNome()%></td>
 				<td><%=product.getCosto()%></td>
 				<td>
-					<form id="bottoniTabella" action="${pageContext.request.contextPath}/Preferiti" method="post">
+					<form class="bottoniTabella" action="${pageContext.request.contextPath}/Preferiti" method="post">
 						<input type="hidden" name="actionFav"
 							value="remove">
 						<input type="hidden" name="codiceProdotto"
@@ -58,7 +58,7 @@
 					</form>
 				</td>
 				<td>
-					<form id="bottoniTabella" action="${pageContext.request.contextPath}/Preferiti" onsubmit="return verificaDisponibilità('<%=product.getCodice()%>',this);"  method="post">
+					<form class="bottoniTabella" action="${pageContext.request.contextPath}/Preferiti" onsubmit="return verificaDisponibilità('<%=product.getCodice()%>',this);"  method="post">
 					<input type="hidden" name="actionFav"
 							value="addCart">
 						<input type="hidden" name="codiceProdotto"

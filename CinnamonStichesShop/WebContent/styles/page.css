@@ -32,8 +32,8 @@ input{
 	position: relative;
 }
 
-.card:hoover {
-	flex: 1, 5;
+.card:hover {
+	flex: 1.5;
 }
 
 .card img {
@@ -217,13 +217,13 @@ input{
 	box-shadow: 0 10px 10px 0 grey;
 }
 
-#im1 {
+im1 {
 	max-width: 150px;
 	margin-left: 20px;
 	float: right;
 }
 
-#im2 {
+im2 {
 	max-width: 150px;
 	margin-right: 20px;
 	float: left;
@@ -327,7 +327,7 @@ button:hover {
 	width: 80%;
 	margin: 0 auto;
 	padding: 20px;
-	height: 400px;;
+	height: 400px;
 }
 
 .container-account {
@@ -417,10 +417,10 @@ span .error-message {
 }
 
 @media ( max-width : 780px) {
-	#im1 {
+	im1 {
 		max-width: 100px;
 	}
-	#im2 {
+	im2 {
 		max-width: 100px;
 	}
 	.cart-content {
@@ -453,7 +453,6 @@ span .error-message {
 		font-size: 11px;
 	}
 	#about .profile-section {
-		padding: 20px;
 		border-radius: 10px;
 		min-width: 150px;
 		width: 15%;
@@ -472,10 +471,10 @@ span .error-message {
 	#aboutproduct .product-feature p {
 		font-size: 14px;
 	}
-	#im1 {
+	im1 {
 		max-width: 90px;
 	}
-	#im2 {
+	im2 {
 		max-width: 90px;
 	}
 	.cart-content {
