@@ -3,7 +3,7 @@
 <%@ page import="java.util.List"%>
 <%@ page import="model.*"%>
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
 <style>
 .ordine-sezione {

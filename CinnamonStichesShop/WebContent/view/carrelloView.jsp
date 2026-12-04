@@ -4,7 +4,7 @@
 <%@ page import="model.*"%>
 
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
 <title>Carrello</title>
 
@@ -52,7 +52,7 @@
 				</td>
 				<td><%=product.getProdotto().getCosto()%></td>
 				<td>
-					<form id="bottoniTabella"
+					<form class="bottoniTabella"
 						action="${pageContext.request.contextPath}/Carrello" method="POST">
 						<input type="hidden" name="codice"
 							value="<%=product.getProdotto().getCodice()%>" /> <input
@@ -80,7 +80,7 @@
 			Utente user = (Utente) session.getAttribute("user");
 			if (user == null) {
 			%>
-			<form id="bottoniTabella"
+			<form class="bottoniTabella"
 				action="${pageContext.request.contextPath}/EffettuaOrdine"
 				method="POST">
 				<button type="submit">Acquista</button>
@@ -88,7 +88,7 @@
 			<%
 			} else {
 			%>
-			<form id="bottoniTabella"
+			<form class="bottoniTabella"
 				action="${pageContext.request.contextPath}/EffettuaOrdine"
 				method="POST" onsubmit="return verificaDisponibilità(this)">
 				<button type="submit">Acquista</button>
@@ -96,7 +96,7 @@
 			<%
 			}
 			%>
-			<form id="bottoniTabella"
+			<form class="bottoniTabella"
 				action="${pageContext.request.contextPath}/Carrello" method="POST">
 				<input type="hidden" name="action" value="delete" />
 				<button type="submit">Svuota Carrello</button>

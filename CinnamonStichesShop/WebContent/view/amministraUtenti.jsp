@@ -4,7 +4,7 @@
 <%@ page import="java.util.List"%>
 <%@ page import="model.*"%>
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
 <title>Utenti</title>
 <meta charset="UTF-8">
