@@ -66,7 +66,7 @@ public class AggiornaProdottoServlet extends HttpServlet {
 		Part filePart = request.getPart("file");
 		System.out.println(filePart.getName());
 		String path = filePart.getSubmittedFileName();
-		if (path != null && path != "") {
+		if (path != null && !path.isEmpty()) {
 			try {
 				ProdottoDAO pDao = new ProdottoDAO((DataSource) getServletContext().getAttribute("DataSource"));
 				Prodotto p = pDao.doRetrieveById(Integer.parseInt(codice));
