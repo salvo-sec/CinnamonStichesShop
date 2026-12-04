@@ -217,13 +217,13 @@ input{
 	box-shadow: 0 10px 10px 0 grey;
 }
 
-im1 {
+.im1 {
 	max-width: 150px;
 	margin-left: 20px;
 	float: right;
 }
 
-im2 {
+.im2 {
 	max-width: 150px;
 	margin-right: 20px;
 	float: left;
@@ -417,10 +417,10 @@ span .error-message {
 }
 
 @media ( max-width : 780px) {
-	im1 {
+	.im1 {
 		max-width: 100px;
 	}
-	im2 {
+	.im2 {
 		max-width: 100px;
 	}
 	.cart-content {
@@ -471,10 +471,10 @@ span .error-message {
 	#aboutproduct .product-feature p {
 		font-size: 14px;
 	}
-	im1 {
+	.im1 {
 		max-width: 90px;
 	}
-	im2 {
+	.im2 {
 		max-width: 90px;
 	}
 	.cart-content {
