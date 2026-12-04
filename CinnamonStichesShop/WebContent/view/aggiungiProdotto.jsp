@@ -16,7 +16,7 @@
         <h2>Nuovo Prodotto</h2>
         <form id="RegForm" action="${pageContext.request.contextPath}/admin/AggiungiProdotto" enctype="multipart/form-data" method="POST" onsubmit="return validate()" >
                 <label for="nome">Nome Prodotto</label>
-                <input class="inp" type="text" id="nome" name="nome" required autofocus
+                <input class="inp" type="text" id="nome" name="nome"
                 title="Inserire nome prodotto, max 50 parole" maxlength="50" oninput="textValidate(this)" required>
                 <span id="nome-error" class="error-message"></span>
                 <label for="descrizione">Descrizione Prodotto</label>
