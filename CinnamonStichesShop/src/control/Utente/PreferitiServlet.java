@@ -40,7 +40,6 @@ public class PreferitiServlet extends HttpServlet {
 					pr.addFavorite(u.getId(), Integer.parseInt(codice));
 					break;
 				} catch (NumberFormatException | SQLException e) {
-					e.printStackTrace();
 					String errorMessage = " Errore Generico, dati inseriti non accettabili";
 					request.setAttribute("errorMessage", errorMessage);
 					RequestDispatcher dispatcher = request.getRequestDispatcher("/view/error.jsp");
@@ -60,7 +59,6 @@ public class PreferitiServlet extends HttpServlet {
 					dispatcher.forward(request, response);
 					return;
 				} catch (NumberFormatException | SQLException e) {
-					e.printStackTrace();
 					String errorMessage = " Errore Generico, dati inseriti non accettabili";
 					request.setAttribute("errorMessage", errorMessage);
 					RequestDispatcher dispatcher = request.getRequestDispatcher("/view/error.jsp");
@@ -72,7 +70,6 @@ public class PreferitiServlet extends HttpServlet {
 				try {
 					pr.removeFavorite(u.getId(), Integer.parseInt(codice));
 				} catch (NumberFormatException | SQLException e) {
-					e.printStackTrace();
 					String errorMessage = " Errore Generico, dati inseriti non accettabili";
 					request.setAttribute("errorMessage", errorMessage);
 					RequestDispatcher dispatcher2 = request.getRequestDispatcher("/view/error.jsp");

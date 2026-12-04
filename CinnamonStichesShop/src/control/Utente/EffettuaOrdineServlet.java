@@ -65,7 +65,6 @@ public class EffettuaOrdineServlet extends HttpServlet {
         try {
             ordineDao.doSave(ordine, carrello);
         } catch (SQLException e) {
-            e.printStackTrace();
             String errore = "Errore sconosciuto.";
             request.setAttribute("errorMessage", errore);
             RequestDispatcher dispatcher = request.getRequestDispatcher("/view/error.jsp");

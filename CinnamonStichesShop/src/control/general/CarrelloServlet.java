@@ -127,7 +127,6 @@ public class CarrelloServlet extends HttpServlet {
 				}
 
 			} catch (NumberFormatException | SQLException e) {
-				e.printStackTrace();
 				request.setAttribute("errorMessage", "Errore generico.");
 				RequestDispatcher dispatcher = request.getRequestDispatcher("/view/error.jsp");
 				dispatcher.forward(request, response);

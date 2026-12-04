@@ -79,7 +79,6 @@ public class OrdinaElementiServlet extends HttpServlet {
 			out.print(jsonArray.toString());
 			out.flush();
 		} catch (SQLException e) {
-			e.printStackTrace();
 			request.setAttribute("errorMessage", "Errore interno.");
 			request.getRequestDispatcher("/view/error.jsp").forward(request, response);
 		}

@@ -66,7 +66,6 @@ public class LoginServlet extends HttpServlet {
                 dispatcher.forward(request, response);
             }
         } catch (Exception e) {
-            e.printStackTrace();
             request.setAttribute("errorMessage", "Errore del server, riprova più tardi.");
             RequestDispatcher dispatcher = request.getRequestDispatcher("/view/error.jsp");
             dispatcher.forward(request, response);

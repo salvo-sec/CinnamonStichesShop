@@ -62,7 +62,6 @@ public class AdminOrdiniServlet extends HttpServlet {
 				request.setAttribute("ordini", listaOrdini);
 				
 			} catch (SQLException e) {
-				e.printStackTrace();
 				reAddress = "/view/error.jsp";
 				request.setAttribute("errorMessage", "Errore interno.");
 			}

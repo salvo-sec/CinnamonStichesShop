@@ -66,7 +66,6 @@ public class RedirAdminServlet extends HttpServlet {
 				try {
 					prodotti = productDAO.doRetrieveAllSaleable();
 				} catch (SQLException e) {
-					e.printStackTrace();
 					reAddress = "/view/error.jsp";
 					request.setAttribute("errorMessage", "Errore interno.");
 					break;
@@ -84,7 +83,6 @@ public class RedirAdminServlet extends HttpServlet {
 					listaOrdini = o.doRetrieveAll(null);
 					request.setAttribute("ordini", listaOrdini);
 				} catch (SQLException e) {
-					e.printStackTrace();
 					reAddress = "/view/error.jsp";
 					request.setAttribute("errorMessage", "Errore interno.");
 					break;
@@ -98,7 +96,6 @@ public class RedirAdminServlet extends HttpServlet {
 					utenti = u.doRetrieveAll("ordine");
 					request.setAttribute("utenti", utenti);
 				} catch (SQLException e) {
-					e.printStackTrace();
 					reAddress = "/view/error.jsp";
 					request.setAttribute("errorMessage", "Errore interno.");
 					break;

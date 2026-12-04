@@ -54,7 +54,6 @@ public class ControllaDisponibilitàServlet extends HttpServlet {
 			prodotto = pDao.doRetrieveById(Integer.parseInt(codiceProdotto));
 			System.out.println(prodotto.getIsDisp());
 		} catch (NumberFormatException | SQLException e) {
-			e.printStackTrace();
 			request.setAttribute("errorMessage", "Errore aggiornamento pagina.");
 			request.getRequestDispatcher("/view/error.jsp").forward(request, response);
 			return;

@@ -66,7 +66,6 @@ public class CercaOrdineIdServlet extends HttpServlet {
 			out.print(json.toString());
 			out.flush();
 		} catch (NumberFormatException | SQLException e) {
-			e.printStackTrace();
 			request.setAttribute("errorMessage", "Errore interno.");
 			request.getRequestDispatcher("/view/error.jsp").forward(request, response);
 		}

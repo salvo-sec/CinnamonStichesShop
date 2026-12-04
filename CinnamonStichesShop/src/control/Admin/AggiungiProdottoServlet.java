@@ -89,7 +89,6 @@ public class AggiungiProdottoServlet extends HttpServlet {
 				RequestDispatcher dispatcher = getServletContext().getRequestDispatcher("/view/amministraProdotti.jsp");
 				dispatcher.forward(request, response);
 			} catch (SQLException e) {
-				e.printStackTrace();
 				request.setAttribute("errorMessage", "Errore interno.");
 				RequestDispatcher dispatcher = getServletContext().getRequestDispatcher("/view/error.jsp");
 				dispatcher.forward(request, response);

@@ -65,7 +65,6 @@ public class OrdiniServlet extends HttpServlet {
 			ArrayList<Ordine> ordini = o.doRetrieveByIdCliente(u.getId());
 			request.setAttribute("ordini", ordini);
 		} catch (SQLException e) {
-			e.printStackTrace();
 			String errorMessage = " Errore Generico.";
 			request.setAttribute("errorMessage", errorMessage);
 			RequestDispatcher dispatcher = request.getRequestDispatcher("/view/error.jsp");

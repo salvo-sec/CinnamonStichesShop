@@ -68,4 +68,14 @@ public class OrdineDAOH2Test extends BaseServletH2Test {
         assertThat(dao.doRetrieveAll("utente_cod")).hasSize(2);
         assertThat(dao.doRetrieveAll("codice; DROP TABLE ordine--")).extracting(Ordine::getCodiceOrdine).containsExactly(1, 2);
     }
+    @Test
+    @DisplayName("doRetriveByCodiceOrdine e doRetrieveByDateRange gestiscono ordini esistenti, assenti e intervalli di date")
+    void testDoRetriveByCodiceAndDateRange() throws Exception {
+        OrdineDAO dao = new OrdineDAO(mockDataSource);
+        executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (1, 1, '2026-01-10', 'SPEDITO', 30.0)");
+
+        assertThat(dao.doRetriveByCodiceOrdine(1)).isNotNull();
+        assertThat(dao.doRetriveByCodiceOrdine(999)).isNull();
+        assertThat(dao.doRetrieveByDateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31))).hasSize(1);
+    }
 }
