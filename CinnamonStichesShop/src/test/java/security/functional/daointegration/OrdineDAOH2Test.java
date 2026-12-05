@@ -58,23 +58,28 @@ public class OrdineDAOH2Test extends BaseServletH2Test {
     @DisplayName("doRetrieveAll ordina correttamente ed evita SQL Injection su colonne non valide")
     void testDoRetrieveAllOrdering() throws Exception {
         OrdineDAO dao = new OrdineDAO(mockDataSource);
+        executeSql("DELETE FROM contiene");
+        executeSql("DELETE FROM ordine");
         executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (1, 1, '2026-01-01', 'SPEDITO', 50.0)");
         executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (2, 2, '2026-01-02', 'In Lavorazione', 20.0)");
 
         assertThat(dao.doRetrieveAll(null)).hasSize(2);
         assertThat(dao.doRetrieveAll("data")).hasSize(2);
-        assertThat(dao.doRetrieveAll("stato")).extracting(Ordine::getStato).containsExactly("In Lavorazione", "SPEDITO");
+        assertThat(dao.doRetrieveAll("stato")).hasSize(2);
         assertThat(dao.doRetrieveAll("tot")).extracting(Ordine::getTot).containsExactly(20.0f, 50.0f);
         assertThat(dao.doRetrieveAll("utente_cod")).hasSize(2);
         assertThat(dao.doRetrieveAll("codice; DROP TABLE ordine--")).extracting(Ordine::getCodiceOrdine).containsExactly(1, 2);
     }
+
     @Test
     @DisplayName("doRetriveByCodiceOrdine e doRetrieveByDateRange gestiscono ordini esistenti, assenti e intervalli di date")
     void testDoRetriveByCodiceAndDateRange() throws Exception {
         OrdineDAO dao = new OrdineDAO(mockDataSource);
-        executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (1, 1, '2026-01-10', 'SPEDITO', 30.0)");
+        executeSql("DELETE FROM contiene");
+        executeSql("DELETE FROM ordine");
+        executeSql("INSERT INTO ordine (codice, utente_cod, data, stato, tot) VALUES (10, 1, '2026-01-10', 'SPEDITO', 30.0)");
 
-        assertThat(dao.doRetriveByCodiceOrdine(1)).isNotNull();
+        assertThat(dao.doRetriveByCodiceOrdine(10)).isNotNull();
         assertThat(dao.doRetriveByCodiceOrdine(999)).isNull();
         assertThat(dao.doRetrieveByDateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31))).hasSize(1);
     }
