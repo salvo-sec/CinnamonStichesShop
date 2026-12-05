@@ -7,8 +7,9 @@ on:
     branches: [ "main", "master" ]
 
 jobs:
-  # 1. SICUREZZA: GITGUARDIAN (Secret Scanning)
+  # 1. SECRET SCANNING (fail-fast prima di compilare)
   gitguardian:
+    name: GitGuardian Secret Scan
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -25,8 +26,9 @@ jobs:
           GITHUB_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
 
-  # 2. COMPILAZIONE, TEST E SONARCLOUD
+  # 2. COMPILAZIONE, 68 TEST H2 E GENERAZIONE WAR + COVERAGE
   build-and-test:
+    name: Build & Security Tests
     needs: gitguardian
     runs-on: ubuntu-latest
     defaults:
@@ -35,8 +37,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -45,8 +45,32 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build and Test with Maven
+      - name: Build, Test and Package WAR
         run: mvn clean verify
+
+      - name: Upload WAR and JaCoCo artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: CinnamonStichesShop/target
+          retention-days: 1
+
+  # 3A. SAST & QUALITY GATE (parallelo)
+  sonarcloud:
+    name: SonarCloud SAST
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: CinnamonStichesShop/target
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5
@@ -55,41 +79,64 @@ jobs:
         with:
           projectBaseDir: ./CinnamonStichesShop
 
-  # 3. SICUREZZA: SNYK
-  snyk-security:
+  # 3B. SOFTWARE COMPOSITION ANALYSIS SULLE DIPENDENZE MAVEN (parallelo)
+  snyk-sca:
+    name: Snyk SCA (pom.xml)
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Run Snyk to check for vulnerabilities
-        uses: snyk/actions/maven@11b673cfb4b0dc0d860a1323caa199d54950dcce # master
+      - name: Run Snyk Maven scan
+        uses: snyk/actions/maven@11b673cfb4b0dc0d860a1323caa199d54950dcce
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
           command: test --file=CinnamonStichesShop/pom.xml
           args: --severity-threshold=high
 
-  # 4. DOCKER BUILD & PUSH (solo su push nel branch main)
+  # 3C. CONTAINER VULNERABILITY SCANNING SULL'IMMAGINE DOCKER (parallelo)
+  snyk-container:
+    name: Snyk Container (Dockerfile)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download WAR artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+          path: CinnamonStichesShop/target
+
+      - name: Build local Docker image for scanning
+        run: docker build -t salvatore01/cinnamon-stitches-shop:scan -f ./CinnamonStichesShop/Dockerfile ./CinnamonStichesShop
+
+      - name: Run Snyk Container scan
+        uses: snyk/actions/docker@11b673cfb4b0dc0d860a1323caa199d54950dcce
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          image: salvatore01/cinnamon-stitches-shop:scan
+          args: --file=CinnamonStichesShop/Dockerfile --severity-threshold=high
+
+  # 4. CONTINUOUS DELIVERY SU DOCKERHUB (solo se tutti i gate passano su main)
   docker-push:
-    needs: [build-and-test, snyk-security]
+    name: Docker Build & Push
+    needs: [sonarcloud, snyk-sca, snyk-container]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Download verified WAR artifact
+        uses: actions/download-artifact@v4
         with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: maven
-
-      - name: Build WAR for Docker
-        run: mvn clean package -DskipTests
-        working-directory: ./CinnamonStichesShop
+          name: build-artifacts
+          path: CinnamonStichesShop/target
 
       - name: Login to DockerHub
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
