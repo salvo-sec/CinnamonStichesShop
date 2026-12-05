@@ -3,23 +3,29 @@ services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} # Usa la variabile
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: CinnamonStichesShop
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/popolamento.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   app:
+    image: salvatore01/cinnamon-stitches-shop:latest
     build: .
     ports:
       - "8080:8080"
     environment:
-      # Passiamo la password a Tomcat come "System Property"
       - CATALINA_OPTS=-DDB_PASSWORD=${DB_PASSWORD}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
 volumes:
   mysql_data:
