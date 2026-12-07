@@ -34,8 +34,9 @@
             <% if ((session.getAttribute("isLogged") == Boolean.TRUE) && (session.getAttribute("isAdmin") == Boolean.TRUE)){%>
             <a href="${pageContext.request.contextPath}/admin/PaginaAmministratore">Manage</a>
             <% }else{ %>
-            <a href="${pageContext.request.contextPath}/AboutUs">About</a></li>
+            <a href="${pageContext.request.contextPath}/AboutUs">About</a>
         <% } %>
+        </li>
     </ul>
     <div class="menu-icon" role="button" tabindex="0" aria-label="Apri menu" onclick="toggleMenu()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMenu(); }">
         <div></div>
